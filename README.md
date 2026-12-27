@@ -1,0 +1,105 @@
+# MineageGenBuckets
+
+Build walls, floors and columns in your faction's territory with reusable block generators.
+
+[Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
+
+## Supports
+
+* MineageGenBuckets 1.0.0 targets Java 8 and Spigot 1.8.8. Tested on PaperSpigot and WineSpigot 1.8.8.
+* Requires one compatible Factions provider. The plugin detects MassiveCore Factions, FactionsUUID and SaberFactions APIs automatically. The custom Factions 1.0.0 integration uses the dedicated `genbuckets` permission, raid restrictions and defense tracking.
+* Personal billing uses [Vault](https://github.com/Spigot-Public/Vault/releases/tag/v1.7.4) and an economy provider such as EssentialsX. Faction billing requires a supported faction bank.
+* Optional integrations include WorldGuard, WorldBorder, WildTools, WildBuster, WorldEdit, FastAsyncWorldEdit and CoreProtect.
+
+## Features
+
+* Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
+* Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop quietly at other solid blocks. A sponge beside the line has no effect.
+* Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
+* Limit generation to the player's own faction claims. The plugin rechecks permissions, borders and region protections as the line advances. It stops before unloaded chunks and never resumes an interrupted line.
+* Customize the centered shop title, menu layout, icon glow, filler panes, lore, item types, generated materials and messages in one file.
+
+## Installation
+
+1. Stop the server. Install one compatible Factions provider and its dependencies. MassiveCore Factions requires MassiveCore. Check that `/gen` and `/genbucket` are available.
+2. For the default billing settings, install Vault and an economy provider. Place **MineageGenBuckets.jar** from [Releases](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest) in `plugins/` and start the server.
+3. Grant `mineage.genbuckets` to players who should use the shop. Set their faction permissions separately. Players can then open `/gen` and use a generator in their own faction's land.
+
+The first successful startup creates `plugins/MineageGenBuckets/config.yml`. Edit the file and run `/mineagegenbuckets reload`. A successful reload closes the plugin's shops and ends active lines. If validation fails, the previous settings and open shops stay active. Check the console for the invalid setting.
+
+## Commands
+
+Both `/genbucket` and `/gen` are aliases for `/mineagegenbuckets` and support all three forms.
+
+| **Command** | **Description** |
+| --- | --- |
+| `/mineagegenbuckets` | Open the generator shop in-game. |
+| `/mineagegenbuckets give <player> <type>` | Give one generator to an online player using its numbered ID. For example, `/gen give Alex 3` gives Alex a sand generator. |
+| `/mineagegenbuckets reload` | Validate and reload the configuration. |
+
+The console can give generators and reload the plugin.
+
+## Permissions
+
+| **Permission** | **Description** | **Default** |
+| --- | --- | --- |
+| `mineage.genbuckets` | Open the shop and select a generator. | Operator |
+| `mineage.admin` | Give generators and reload the configuration. | Operator |
+
+On the custom Factions build, use `/f perm` or `/f pperm` to grant `genbuckets` to a faction rank or individual member. The owning leader and operators receive it by default. Ordinary build access alone does not grant generator use. Territory and raid restrictions still apply. Spending from a faction bank also requires withdrawal access.
+
+## Default generators
+
+| **ID** | **Material** | **Price** | **Shop slot** |
+| --- | --- | ---: | ---: |
+| 1 | Cobblestone | 70 | 10 |
+| 2 | Obsidian | 900 | 13 |
+| 3 | Sand | 450 | 11 |
+| 4 | Dirt | 70 | 15 |
+| 5 | Netherrack | 70 | 16 |
+
+The default shop has 27 slots numbered from zero. Each numbered entry under `GenBuckets` has an `Item` for the shop and the player's hand, and a `Material` for the block it generates. Set `Lore: []` to hide lore. Use `&` color codes in names, lore and messages.
+
+| **Direction** | **Placement** |
+| --- | --- |
+| `Automatic` | Click any of the six faces to build outward from it. |
+| `Vertical` | Click the top to build up or the bottom to build down. |
+| `Horizontal` | Click a side to build north, east, south or west. |
+
+The default delay is five ticks between steps. Horizontal lines cover up to 32 positions. Vertical lines follow world height limits. Use the optional per-generator `Delay` and `Distance` values to adjust the delay and horizontal limit. The optional global delay is `Settings.genbuckets.ticks-between-block-generations`.
+
+## Economy
+
+```yaml
+Economy:
+  Per-Block: true
+  Provider: balance
+```
+
+* `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
+* With `Per-Block: true`, ten new cobblestone blocks cost 700. With `false`, the same line costs 70. Getting the item is free in either mode.
+* Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
+
+## Placeholders
+
+| Placeholder | Where to use it | Description |
+| --- | --- | --- |
+| `%type%` | Name and lore | Direction label. |
+| `%price%` | Name and lore | Price per block or per use. |
+| `%material%` | Name and lore | Minecraft material name. |
+| `%id%` | Name, lore and give messages | Numbered generator ID. |
+| `%distance%` | Name and lore | Horizontal limit in positions. |
+| `%delay%` | Name and lore | Ticks between generation steps. |
+| `%usage%` | `messages.IncorrectUsage` | Correct command syntax. |
+| `%player%` | `messages.PlayerNotFound`, `messages.Give-Success` | Requested or receiving player. |
+| `%bucket%` | `messages.Give-Success` | Generator display name. |
+| `%radius%` | `messages.Enemy-Nearby` | Enemy detection radius in blocks. |
+| `%amount%` | `messages.Refunded`, `messages.Refund-Failed` | Refund amount. |
+
+These placeholders work inside `config.yml` without PlaceholderAPI. The configured prefix appears with one space before `Enemy-Nearby` and `Reload-Success` only.
+
+## Compatibility notes
+
+* Allow CoreProtect to finish saving after large builds before shutting down. An immediate stop can leave rollback history incomplete.
+* Pause generation in affected areas before fast-mode edits, direct FAWE API undo or redo, regeneration or region-file changes. These operations can bypass edit notifications.
+* SaberFactions compatibility was checked against its API. Live testing covered the custom Factions build, stock MassiveCore Factions and FactionsUUID. The vanilla world border was tested. The separate WorldBorder plugin still needs live verification.
