@@ -4,6 +4,8 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
+Current `MineageGenBuckets.jar` SHA-256 — `7ddc22e82f16fcd44a9b232519adb3fb35a848b573ca9abc522188e57a74f719`
+
 ## Supports
 
 * MineageGenBuckets 1.0.0 targets Java 8 and Spigot 1.8.8. Tested on PaperSpigot and WineSpigot 1.8.8.
@@ -17,6 +19,8 @@ Build walls, floors and columns in your faction's territory with reusable block 
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop quietly at other solid blocks. A sponge beside the line has no effect.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
 * Limit generation to the player's own faction claims. The plugin rechecks permissions, borders and region protections as the line advances. It stops before unloaded chunks and never resumes an interrupted line.
+* When WorldGuard denies a generator start, players see the same message as a denied interaction. The plugin respects WorldGuard's prefix, language settings, region-specific messages and 500 ms cooldown. WorldGuard takes priority when Factions also denies the same attempt.
+* An explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. Block placement checks continue along the entire line.
 * Customize the centered shop title, menu layout, icon glow, filler panes, lore, item types, generated materials and messages in one file.
 
 ## Installation
