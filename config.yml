@@ -151,7 +151,7 @@ messages:
 #when clicking the bottom. 
 #Horizontal Direction: Generates sideways in the direction of whichever side of a
 #block you click.
-#Block-Distance: How many block to place before the generator stops.
+#Block-Distance: How many blocks to place before the generator stops.
 #Per-Block: Charges for every block the generator places when true and when false
 #it just charges you the price of the bucket for every placement.
 #Provider Balance: Charges placement from your personal balance.
