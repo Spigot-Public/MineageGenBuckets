@@ -24,8 +24,12 @@ Source-Block:
 Blacklisted-Worlds:
   - 'Test'
 
+Replace-Liquid:
+  Water: true
+  Lava: true
+
 Economy:
-  Per-Block: true
+  Per-Block: false
   Provider: balance
 
 Block-Distance:
@@ -151,6 +155,7 @@ messages:
 #when clicking the bottom. 
 #Horizontal Direction: Generates sideways in the direction of whichever side of a
 #block you click.
+#Replace-Liquid: Toggle wether generators to go through the liquids.
 #Block-Distance: How many blocks to place before the generator stops.
 #Per-Block: Charges for every block the generator places when true and when false
 #it just charges you the price of the bucket for every placement.

@@ -4,7 +4,7 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `f96c4182aebc09dfbdf2bbb0c999ed466b81f55acc80be6572d78fe19cbce3c0`
+Current `MineageGenBuckets.jar` SHA-256 — `1441e8395163eb8fc7aa6967e1bdfc6165b69a0e7e337c17afc25598f79fc684`
 
 ## Supports
 
@@ -18,10 +18,11 @@ Current `MineageGenBuckets.jar` SHA-256 — `f96c4182aebc09dfbdf2bbb0c999ed466b8
 * Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
 * If a bucket use is denied, the plugin refreshes the affected blocks and held item for that player. This clears ghost lava and water, including when aiming through tall grass. A brief flash is possible while the client waits for a response.
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop at other solid blocks. A sponge beside the line has no effect.
+* Choose whether generators [replace water and lava](#water-and-lava) independently, including both source blocks and flowing liquid.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
 * Limit generation to the player's own faction claims. The plugin rechecks permissions, borders and region protections as the line advances. It stops before unloaded chunks and never resumes an interrupted line.
 * When WorldGuard denies a generator start, players see the same message as a denied interaction. The plugin respects WorldGuard's prefix, language settings, region-specific messages and 500 ms cooldown. WorldGuard takes priority when Factions also denies the same attempt.
-* For players without a bypass, an explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. Block placement checks continue along the entire line.
+* For players without a bypass, an explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. WorldGuard checks placement along the entire line. Replacing a liquid also requires block breaking access at that position.
 * Customize the centered shop title, menu layout, icon glow, filler panes, lore, item types, generated materials and messages in one file.
 
 ## Installation
@@ -81,9 +82,28 @@ The default shop has 27 slots numbered from zero. Each numbered entry under `Gen
 | `Vertical` | Click the top to build up or the bottom to build down. |
 | `Horizontal` | Click a side to build north, east, south or west. |
 
+## Water and lava
+
+The [default config.yml](config.yml) enables both options for all generators and directions.
+
+```yaml
+Replace-Liquid:
+  Water: true
+  Lava: true
+```
+
+* `Replace-Liquid.Water` controls water sources and flowing water.
+* `Replace-Liquid.Lava` controls lava sources and flowing lava.
+
+Set a liquid to `true` to replace it with the generator's material and continue the line. Each replacement counts toward the distance limit and follows the normal billing rules. Set it to `false` to prevent starting in that liquid and stop active lines before they replace it. The blocked position costs nothing.
+
+For example, use `Water: true` and `Lava: false` to fill gaps in flooded walls while leaving lava in place. These switches control direct placements. Normal liquid flow and falling block physics still apply.
+
+**Existing servers** keep their current config. Each missing switch defaults to `false`. After installing the updated JAR and restarting, add the section above at the top level of `plugins/MineageGenBuckets/config.yml` and run `/gen reload`. Later changes only need `/gen reload`.
+
 ## Global generation settings
 
-The [default config.yml](config.yml) includes two top-level settings shared by every generator.
+The following settings control distance and timing for every generator.
 
 ```yaml
 Block-Distance:
@@ -97,20 +117,19 @@ Per-Block:
 * `Per-Block.Ticks` sets the minimum delay between steps for every bucket. Use a whole number from 1 to 72000. At 20 TPS, five ticks is a quarter of a second. `Economy.Per-Block` controls billing separately.
 * `Nearby-Enemy`, `Source-Block` and `Blacklisted-Worlds` now sit at the top level alongside `BucketsInventory`. The plugin still accepts each section in its old location if its top-level entry is absent.
 
-**Upgrading an existing server**  
-Replace the JAR while the server is stopped. Add the two sections above to your existing config to use the global settings. Each takes priority over its corresponding old values. Without these sections, older files keep their original delays, horizontal distances and full-height vertical behavior. The plugin leaves existing files intact.
+The timing and distance sections above take priority over their corresponding legacy settings. Without them, older files keep their original delays, horizontal distances and full-height vertical behavior.
 
 ## Economy
 
 ```yaml
 Economy:
-  Per-Block: true
+  Per-Block: false
   Provider: balance
 ```
 
 * `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
-* With `Economy.Per-Block: true`, ten new cobblestone blocks cost 700. With `false`, the same line costs 70. Getting the item is free in either mode.
-* With `Economy.Per-Block: false`, two separate uses of the same $70 bucket cost $140. Holding right-click on the marker or the advancing end of your line in the same direction costs nothing extra. You can start adjacent lines immediately.
+* The default `Economy.Per-Block: false` charges once per successful use. A ten-block cobblestone line costs $70. Two separate uses cost $140. Holding right-click on the marker or advancing end of your line in the same direction costs nothing extra. You can start adjacent lines immediately.
+* With `Economy.Per-Block: true`, ten new cobblestone blocks cost $700. Getting the generator from the shop is free in either mode.
 * Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
 
 ## Placeholders
@@ -133,6 +152,6 @@ These placeholders work inside `config.yml` without PlaceholderAPI. The configur
 
 ## Compatibility notes
 
-* Allow CoreProtect to finish saving after large builds before shutting down. An immediate stop can leave rollback history incomplete.
+* CoreProtect records the liquid removed and the permanent block placed. Allow CoreProtect to finish saving after large builds before shutting down. An immediate stop can leave rollback history incomplete.
 * Pause generation in affected areas before fast-mode edits, direct FAWE API undo or redo, regeneration or region-file changes. These operations can bypass edit notifications.
 * SaberFactions compatibility was checked against its API. Live testing covered the custom Factions build, stock MassiveCore Factions and FactionsUUID. The vanilla world border was tested. The separate WorldBorder plugin still needs live verification.
