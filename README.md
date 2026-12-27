@@ -4,7 +4,7 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `1441e8395163eb8fc7aa6967e1bdfc6165b69a0e7e337c17afc25598f79fc684`
+Current `MineageGenBuckets.jar` SHA-256 — `3db451727fd2fc8493de72506437d4089ccbfa20b831ec7b3df0e8eb6cbd2f7d`
 
 ## Supports
 
@@ -18,11 +18,11 @@ Current `MineageGenBuckets.jar` SHA-256 — `1441e8395163eb8fc7aa6967e1bdfc6165b
 * Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
 * If a bucket use is denied, the plugin refreshes the affected blocks and held item for that player. This clears ghost lava and water, including when aiming through tall grass. A brief flash is possible while the client waits for a response.
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop at other solid blocks. A sponge beside the line has no effect.
-* Choose whether generators [replace water and lava](#water-and-lava) independently, including both source blocks and flowing liquid.
+* Control [water and lava replacement](#water-and-lava) separately for all generators, including source blocks and flowing liquid.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
 * Limit generation to the player's own faction claims. The plugin rechecks permissions, borders and region protections as the line advances. It stops before unloaded chunks and never resumes an interrupted line.
 * When WorldGuard denies a generator start, players see the same message as a denied interaction. The plugin respects WorldGuard's prefix, language settings, region-specific messages and 500 ms cooldown. WorldGuard takes priority when Factions also denies the same attempt.
-* For players without a bypass, an explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. WorldGuard checks placement along the entire line. Replacing a liquid also requires block breaking access at that position.
+* For players without a bypass, an explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. WorldGuard checks placement along the entire line. Replacing a liquid also requires permission to break blocks at that position.
 * Customize the centered shop title, menu layout, icon glow, filler panes, lore, item types, generated materials and messages in one file.
 
 ## Installation
@@ -123,13 +123,14 @@ The timing and distance sections above take priority over their corresponding le
 
 ```yaml
 Economy:
-  Per-Block: false
+  Per-Block: true
   Provider: balance
 ```
 
 * `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
-* The default `Economy.Per-Block: false` charges once per successful use. A ten-block cobblestone line costs $70. Two separate uses cost $140. Holding right-click on the marker or advancing end of your line in the same direction costs nothing extra. You can start adjacent lines immediately.
-* With `Economy.Per-Block: true`, ten new cobblestone blocks cost $700. Getting the generator from the shop is free in either mode.
+* The default `Economy.Per-Block: true` charges for each block placed. Replacing two water blocks with cobblestone costs $140 at the default price of $70 per block.
+* With `Economy.Per-Block: false`, a successful cobblestone line costs $70 regardless of its length. Two separate uses cost $140. Holding right-click on the marker or the advancing end of your line in the same direction costs nothing extra.
+* Getting a generator from the shop is free in either mode.
 * Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
 
 ## Placeholders

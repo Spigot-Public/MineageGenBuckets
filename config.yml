@@ -29,7 +29,7 @@ Replace-Liquid:
   Lava: true
 
 Economy:
-  Per-Block: false
+  Per-Block: true
   Provider: balance
 
 Block-Distance:
