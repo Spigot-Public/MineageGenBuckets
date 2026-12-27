@@ -1,0 +1,158 @@
+######################
+#
+#   SETTINGS
+#
+######################
+
+BucketsInventory:
+  Title: '&8◆ &3&l&nMineage&6&l&nGen&r &8◆'
+  Glow: false
+  Size: 27
+  DummyItem:
+    Name: '&f'
+    Type: BLACK_STAINED_GLASS_PANE
+    Glow: false
+
+Nearby-Enemy:
+  Enabled: true
+  Radius: 30
+
+Source-Block:
+  Enabled: true
+  Material: 'CYAN_WOOL'
+
+Blacklisted-Worlds:
+  - 'Test'
+
+Economy:
+  Per-Block: true
+  Provider: balance
+
+Block-Distance:
+  Amount: 64
+
+Per-Block:
+  Ticks: 5
+
+GenBuckets:
+  1:
+    Item: 'LAVA_BUCKET'
+    Material: 'COBBLESTONE'
+    Direction: Automatic
+    Name: '&3&l&nCobblestone Generator'
+    Price: 70
+    Slot: 10
+    Lore:
+      - '&7Type: &f%type%'
+      - '&7Price: &f%price%'
+
+  2:
+    Item: 'LAVA_BUCKET'
+    Material: 'OBSIDIAN'
+    Direction: automatic
+    Name: '&3&l&nObsidian Generator'
+    Price: 900
+    Slot: 13
+    Lore:
+      - '&7Type: &f%type%'
+      - '&7Price: &f%price%'
+
+  3:
+    Item: 'LAVA_BUCKET'
+    Material: 'SAND'
+    Direction: automatic
+    Name: '&3&l&nSand Generator'
+    Price: 450
+    Slot: 11
+    Lore:
+      - '&7Type: &f%type%'
+      - '&7Price: &f%price%'
+
+  4:
+    Item: 'LAVA_BUCKET'
+    Material: 'DIRT'
+    Direction: automatic
+    Name: '&3&l&nDirt Generator'
+    Price: 70
+    Slot: 15
+    Lore:
+      - '&7Type: &f%type%'
+      - '&7Price: &f%price%'
+
+  5:
+    Item: 'LAVA_BUCKET'
+    Material: 'NETHERRACK'
+    Direction: automatic
+    Name: '&3&l&nNetherrack Generator'
+    Price: 70
+    Slot: 16
+    Lore:
+      - '&7Type: &f%type%'
+      - '&7Price: &f%price%'
+
+######################
+#
+#   MESSAGES
+#
+######################
+
+messages:
+  Prefix: "&8[&3Mineage&6Buckets&8]"
+  NoPermissions: "&cInsufficient Permission"
+  InGameOnly: "&cThat is an in-game only command"
+  PlayerNotFound: "&c&l[!] &cPlayer not found"
+  IncorrectUsage: "&cUSAGE: %usage%"
+  Vertical-Only: "&c&l[!] &cClick the top or bottom of a block to use this gen bucket"
+  Horizontal-Only: "&c&l[!] &cClick the side of a block to use this gen bucket"
+  Cant-Place-Here: "&c&l[!] &cYou cannot place gen buckets here"
+  Generation-Cancelled: "&c&l[!] &cYou have cancelled your generation"
+  Generation-Interrupted: "&c&l[!] &cYour generator stopped before it finished"
+  Enemy-Nearby: "&cThere is an enemy within %radius% blocks"
+  Already-Have-Bucket: "&c&l[!] &cYou already have this gen bucket"
+  Unknown-Bucket: "&c&l[!] &cThis gen bucket is no longer available"
+  Inventory-Full: "&c&l[!] &cInventory Full"
+  Cant-Afford: "&c&l[!] &cYou do not have sufficient funds"
+  Economy-Unavailable: "&c&l[!] &cThe economy is currently unavailable"
+  Payment-Failed: "&c&l[!] &cYour payment could not be confirmed"
+  Refunded: "&a$%amount% was added to your account"
+  Refund-Failed: "&c&l[!] &cYour refund of $%amount% needs staff assistance"
+  Give-Invalid-ID: "&cThat gen bucket does not exist"
+  Give-Success: "&c&l[!] &6Target has received a gen bucket"
+  Reload-Success: "&fConfig Reloaded"
+  Reload-Failed: "&cReload Failed"
+
+######################
+#
+#   PERMISSIONS
+#
+######################
+# /MineageGenBuckets - Opens up the generator shop [Aliases: /genbucket, /gen]
+# Permission: mineage.genbuckets
+# /MineageGenBuckets Give - Gives a gem bucket to a player
+# Permission: mineage.admin
+# /MineageGenBuckets Reload - Reloads the config
+# Permission: mineage.admin
+######################
+#
+#   INFO
+#
+######################
+#1: The id of the item especially when giving it to a player via command.
+#Item: The item that is shown on the store.
+#Material: The material it generates when placed.
+#Direction: The direction it places in.
+#Name: The name of the item in your hand.
+#Price: The cost per block placement.
+#Slot: The slot it is in on the shop gui.
+#
+#Automatic Direction: When you place it on any side of a block and it generates
+#in that direction.
+#Vertical Direction: Generates upward when clicking the top of a block or downward
+#when clicking the bottom. 
+#Horizontal Direction: Generates sideways in the direction of whichever side of a
+#block you click.
+#Block-Distance: How many block to place before the generator stops.
+#Per-Block: Charges for every block the generator places when true and when false
+#it just charges you the price of the bucket for every placement.
+#Provider Balance: Charges placement from your personal balance.
+#Provider Factions: Charges placement from you factions bank given it's a feature.

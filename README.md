@@ -66,7 +66,24 @@ The default shop has 27 slots numbered from zero. Each numbered entry under `Gen
 | `Vertical` | Click the top to build up or the bottom to build down. |
 | `Horizontal` | Click a side to build north, east, south or west. |
 
-The default delay is five ticks between steps. Horizontal lines cover up to 32 positions. Vertical lines follow world height limits. Use the optional per-generator `Delay` and `Distance` values to adjust the delay and horizontal limit. The optional global delay is `Settings.genbuckets.ticks-between-block-generations`.
+## Global generation settings
+
+The [default config.yml](config.yml) includes two top-level settings shared by every generator.
+
+```yaml
+Block-Distance:
+  Amount: 64
+
+Per-Block:
+  Ticks: 5
+```
+
+* `Block-Distance.Amount` limits each line to 64 positions by default, including upward and downward lines. Use a whole number from 1 to 4096. The source counts as the first position. Matching blocks count toward distance and cost nothing. Terrain, protection rules and world height can end a line sooner. Sand and gravel can still fall after placement.
+* `Per-Block.Ticks` sets the minimum delay between steps for every bucket. Use a whole number from 1 to 72000. At 20 TPS, five ticks is a quarter of a second. `Economy.Per-Block` controls billing separately.
+* `Nearby-Enemy`, `Source-Block` and `Blacklisted-Worlds` now sit at the top level alongside `BucketsInventory`. The plugin still accepts each section in its old location if its top-level entry is absent.
+
+**Upgrading an existing server**  
+Replace the JAR while the server is stopped. Add the two sections above to your existing config to use the global settings. Each takes priority over its corresponding old values. Without these sections, older files keep their original delays, horizontal distances and full-height vertical behavior. The plugin leaves existing files intact.
 
 ## Economy
 
@@ -77,7 +94,7 @@ Economy:
 ```
 
 * `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
-* With `Per-Block: true`, ten new cobblestone blocks cost 700. With `false`, the same line costs 70. Getting the item is free in either mode.
+* With `Economy.Per-Block: true`, ten new cobblestone blocks cost 700. With `false`, the same line costs 70. Getting the item is free in either mode.
 * Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
 
 ## Placeholders
@@ -88,7 +105,7 @@ Economy:
 | `%price%` | Name and lore | Price per block or per use. |
 | `%material%` | Name and lore | Minecraft material name. |
 | `%id%` | Name, lore and give messages | Numbered generator ID. |
-| `%distance%` | Name and lore | Horizontal limit in positions. |
+| `%distance%` | Name and lore | Configured distance in positions. |
 | `%delay%` | Name and lore | Ticks between generation steps. |
 | `%usage%` | `messages.IncorrectUsage` | Correct command syntax. |
 | `%player%` | `messages.PlayerNotFound`, `messages.Give-Success` | Requested or receiving player. |
