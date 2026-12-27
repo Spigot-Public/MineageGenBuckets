@@ -4,7 +4,7 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `7ddc22e82f16fcd44a9b232519adb3fb35a848b573ca9abc522188e57a74f719`
+Current `MineageGenBuckets.jar` SHA-256 — `9e53de522fdad671e8a8b47afe4887f2169c47b02deb39695b3a40864377e753`
 
 ## Supports
 
@@ -16,11 +16,12 @@ Current `MineageGenBuckets.jar` SHA-256 — `7ddc22e82f16fcd44a9b232519adb3fb35a
 ## Features
 
 * Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
+* If a bucket use is denied, the plugin refreshes the affected blocks and held item for that player. This clears ghost lava and water, including when aiming through tall grass. A brief flash is possible while the client waits for a response.
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop quietly at other solid blocks. A sponge beside the line has no effect.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
 * Limit generation to the player's own faction claims. The plugin rechecks permissions, borders and region protections as the line advances. It stops before unloaded chunks and never resumes an interrupted line.
 * When WorldGuard denies a generator start, players see the same message as a denied interaction. The plugin respects WorldGuard's prefix, language settings, region-specific messages and 500 ms cooldown. WorldGuard takes priority when Factions also denies the same attempt.
-* An explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. Block placement checks continue along the entire line.
+* For players without a bypass, an explicit WorldGuard `interact deny` on the clicked block or the first position prevents the generator from starting. The player keeps the bucket and pays nothing. Block placement checks continue along the entire line.
 * Customize the centered shop title, menu layout, icon glow, filler panes, lore, item types, generated materials and messages in one file.
 
 ## Installation
@@ -49,6 +50,8 @@ The console can give generators and reload the plugin.
 | --- | --- | --- |
 | `mineage.genbuckets` | Open the shop and select a generator. | Operator |
 | `mineage.admin` | Give generators and reload the configuration. | Operator |
+
+Server operators automatically bypass WorldGuard region checks for generators. The plugin checks operator status at each step, so `/deop` restores normal region checks during an active line. Placement costs, faction territory rules and world borders still apply.
 
 On the custom Factions build, use `/f perm` or `/f pperm` to grant `genbuckets` to a faction rank or individual member. The owning leader and operators receive it by default. Ordinary build access alone does not grant generator use. Territory and raid restrictions still apply. Spending from a faction bank also requires withdrawal access.
 
@@ -99,6 +102,8 @@ Economy:
 
 * `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
 * With `Economy.Per-Block: true`, ten new cobblestone blocks cost 700. With `false`, the same line costs 70. Getting the item is free in either mode.
+* With `Economy.Per-Block: false`, two separate uses of the same $70 bucket cost $140. Holding right-click on the marker or the advancing end of your line in the same direction costs nothing extra. You can start adjacent lines immediately.
+* The console reports the active billing mode and account on startup and after a successful reload.
 * Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
 
 ## Placeholders
