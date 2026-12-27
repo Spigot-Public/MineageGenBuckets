@@ -4,7 +4,7 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `256d42e6b7c8c4af6afaafa10d2ba9de61528ea295b499b1ba619095b0098bf5`
+Current `MineageGenBuckets.jar` SHA-256 — `7b88878491222c46a76b759f59937f45341906158a55a0e0f26a94b7cc050c13`
 
 ## Supports
 
@@ -18,7 +18,7 @@ Current `MineageGenBuckets.jar` SHA-256 — `256d42e6b7c8c4af6afaafa10d2ba9de615
 * Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
 * If a bucket use is denied, the plugin refreshes the affected blocks and held item for that player. This clears ghost lava and water, including when aiming through tall grass. A brief flash is possible while the client waits for a response.
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop at other solid blocks. A sponge beside the line has no effect.
-* [Check for enemies before starting a line](#enemy-radius-and-player-protection). A generator keeps building if an enemy approaches after it starts.
+* [Optionally check for enemies before starting a line](#enemy-radius-and-player-protection). A generator keeps building if an enemy approaches after it starts.
 * [Protect the player who placed the generator](#enemy-radius-and-player-protection) from suffocation and losing their last immediate exit.
 * Control [water and lava replacement](#water-and-lava) separately for all generators, including source blocks and flowing liquid.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
@@ -70,11 +70,11 @@ On the custom Factions build, use `/f perm` or `/f pperm` to grant `genbuckets` 
 
 | **ID** | **Material** | **Price** | **Shop slot** |
 | --- | --- | ---: | ---: |
-| 1 | Cobblestone | 70 | 10 |
-| 2 | Obsidian | 900 | 13 |
-| 3 | Sand | 450 | 11 |
-| 4 | Dirt | 70 | 15 |
-| 5 | Netherrack | 70 | 16 |
+| 1 | Cobblestone | 50 | 10 |
+| 2 | Obsidian | 500 | 13 |
+| 3 | Sand | 400 | 11 |
+| 4 | Dirt | 50 | 15 |
+| 5 | Netherrack | 50 | 16 |
 
 The default shop has 27 slots numbered from zero. Each numbered entry under `GenBuckets` has an `Item` for the shop and the player's hand, and a `Material` for the block it generates. Set `Lore: []` to hide lore. Use `&` color codes in names, lore and messages.
 
@@ -88,7 +88,7 @@ The default shop has 27 slots numbered from zero. Each numbered entry under `Gen
 
 ```yaml
 Nearby-Enemy:
-  Enabled: true
+  Enabled: false
   Radius: 30
 
 Protection:
@@ -99,9 +99,9 @@ Protection:
 
 ### Starting a generator
 
-By default, a new placement is denied if a visible, living enemy is 30 blocks or closer to the center of the proposed source block. Spectators are ignored. The player sees `Enemy-Nearby`, keeps the bucket and pays nothing. Set `Nearby-Enemy.Enabled` to `false` or the radius to `0` to disable this check.
+The enemy check is **off by default**. Set `Nearby-Enemy.Enabled` to `true` to prevent new placements when a visible, living enemy is within `Radius` blocks of the center of the proposed source block. With the supplied radius of 30, an enemy exactly 30 blocks away also prevents placement. Spectators are ignored. The player sees `Enemy-Nearby`, keeps the bucket and pays nothing. A radius of `0` disables the check.
 
-An enemy approaching after a line starts cannot stop it. For example, if an enemy runs up while you are building a wall, that line continues and a second generator within range is denied. Faction permissions, raid restrictions, region protections and borders still apply as the line advances.
+When the check is enabled, an enemy approaching after a line starts cannot stop it. The line continues while a second placement within range is denied. Faction permissions, raid restrictions, region protections and borders still apply as the line advances.
 
 ### Protecting the placer
 
@@ -142,13 +142,13 @@ The following settings control distance and timing for every generator.
 
 ```yaml
 Block-Distance:
-  Amount: 64
+  Amount: 4
 
 Per-Block:
   Ticks: 5
 ```
 
-* `Block-Distance.Amount` limits each line to 64 positions by default, including upward and downward lines. Use a whole number from 1 to 4096. The source counts as the first position. Matching blocks count toward distance and cost nothing. Terrain, protection rules and world height can end a line sooner. Sand and gravel can still fall after placement.
+* `Block-Distance.Amount` limits each line to four positions by default, including upward and downward lines. Use a whole number from 1 to 4096. The source counts as the first position. Matching blocks count toward distance and cost nothing. Terrain, protection rules and world height can end a line sooner. Sand and gravel can still fall after placement.
 * `Per-Block.Ticks` sets the minimum delay between steps for every bucket. Use a whole number from 1 to 72000. At 20 TPS, five ticks is a quarter of a second. `Economy.Per-Block` controls billing separately.
 * `Nearby-Enemy`, `Source-Block` and `Blacklisted-Worlds` now sit at the top level alongside `BucketsInventory`. The plugin still accepts each section in its old location if its top-level entry is absent.
 
@@ -158,13 +158,13 @@ The timing and distance sections above take priority over their corresponding le
 
 ```yaml
 Economy:
-  Per-Block: true
+  Per-Block: false
   Provider: balance
 ```
 
 * `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
-* The default `Economy.Per-Block: true` charges for each block placed. Replacing two water blocks with cobblestone costs $140 at the default price of $70 per block.
-* With `Economy.Per-Block: false`, a successful cobblestone line costs $70 regardless of its length. Two separate uses cost $140. Holding right-click on the marker or the advancing end of your line in the same direction costs nothing extra.
+* By default, `Economy.Per-Block: false` charges the listed price once per successful line. A four-block cobblestone line costs $50. Two separate uses cost $100. Holding right-click on the marker or advancing end of the same line in the same direction costs nothing extra.
+* Set `Economy.Per-Block: true` to charge for each block placed. Four new cobblestone blocks then cost $200.
 * Getting a generator from the shop is free in either mode.
 * Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
 

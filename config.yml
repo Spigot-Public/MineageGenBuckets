@@ -14,7 +14,7 @@ BucketsInventory:
     Glow: false
 
 Nearby-Enemy:
-  Enabled: true
+  Enabled: false
   Radius: 30
 
 Source-Block:
@@ -29,11 +29,11 @@ Replace-Liquid:
   Lava: true
 
 Economy:
-  Per-Block: true
+  Per-Block: false
   Provider: balance
 
 Block-Distance:
-  Amount: 64
+  Amount: 4
 
 Per-Block:
   Ticks: 5
@@ -49,7 +49,7 @@ GenBuckets:
     Material: 'COBBLESTONE'
     Direction: Automatic
     Name: '&3&l&nCobblestone Generator'
-    Price: 70
+    Price: 50
     Slot: 10
     Lore:
       - '&7Type: &f%type%'
@@ -60,7 +60,7 @@ GenBuckets:
     Material: 'OBSIDIAN'
     Direction: automatic
     Name: '&3&l&nObsidian Generator'
-    Price: 900
+    Price: 500
     Slot: 13
     Lore:
       - '&7Type: &f%type%'
@@ -71,7 +71,7 @@ GenBuckets:
     Material: 'SAND'
     Direction: automatic
     Name: '&3&l&nSand Generator'
-    Price: 450
+    Price: 400
     Slot: 11
     Lore:
       - '&7Type: &f%type%'
@@ -82,7 +82,7 @@ GenBuckets:
     Material: 'DIRT'
     Direction: automatic
     Name: '&3&l&nDirt Generator'
-    Price: 70
+    Price: 50
     Slot: 15
     Lore:
       - '&7Type: &f%type%'
@@ -93,7 +93,7 @@ GenBuckets:
     Material: 'NETHERRACK'
     Direction: automatic
     Name: '&3&l&nNetherrack Generator'
-    Price: 70
+    Price: 50
     Slot: 16
     Lore:
       - '&7Type: &f%type%'
