@@ -4,7 +4,7 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `3db451727fd2fc8493de72506437d4089ccbfa20b831ec7b3df0e8eb6cbd2f7d`
+Current `MineageGenBuckets.jar` SHA-256 — `256d42e6b7c8c4af6afaafa10d2ba9de61528ea295b499b1ba619095b0098bf5`
 
 ## Supports
 
@@ -18,6 +18,8 @@ Current `MineageGenBuckets.jar` SHA-256 — `3db451727fd2fc8493de72506437d4089cc
 * Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
 * If a bucket use is denied, the plugin refreshes the affected blocks and held item for that player. This clears ghost lava and water, including when aiming through tall grass. A brief flash is possible while the client waits for a response.
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop at other solid blocks. A sponge beside the line has no effect.
+* [Check for enemies before starting a line](#enemy-radius-and-player-protection). A generator keeps building if an enemy approaches after it starts.
+* [Protect the player who placed the generator](#enemy-radius-and-player-protection) from suffocation and losing their last immediate exit.
 * Control [water and lava replacement](#water-and-lava) separately for all generators, including source blocks and flowing liquid.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
 * Limit generation to the player's own faction claims. The plugin rechecks permissions, borders and region protections as the line advances. It stops before unloaded chunks and never resumes an interrupted line.
@@ -81,6 +83,39 @@ The default shop has 27 slots numbered from zero. Each numbered entry under `Gen
 | `Automatic` | Click any of the six faces to build outward from it. |
 | `Vertical` | Click the top to build up or the bottom to build down. |
 | `Horizontal` | Click a side to build north, east, south or west. |
+
+## Enemy radius and player protection
+
+```yaml
+Nearby-Enemy:
+  Enabled: true
+  Radius: 30
+
+Protection:
+  Anti-Suffocation: true
+  Anti-Entrapment: true
+  Ticks: 40
+```
+
+### Starting a generator
+
+By default, a new placement is denied if a visible, living enemy is 30 blocks or closer to the center of the proposed source block. Spectators are ignored. The player sees `Enemy-Nearby`, keeps the bucket and pays nothing. Set `Nearby-Enemy.Enabled` to `false` or the radius to `0` to disable this check.
+
+An enemy approaching after a line starts cannot stop it. For example, if an enemy runs up while you are building a wall, that line continues and a second generator within range is denied. Faction permissions, raid restrictions, region protections and borders still apply as the line advances.
+
+### Protecting the placer
+
+* `Anti-Suffocation` checks whether a block would overlap the placer's body. This includes their head, feet and partial overlap at the edge of a block.
+* `Anti-Entrapment` checks the placer's four immediate exits, including room to walk, step down one block or jump up one block. It cannot guarantee a path out of a larger enclosure.
+* **Only the player who started that line is protected.** Other players can be trapped or suffocate. Their presence in the path does not pause generation.
+
+An unsafe first placement shows `Cant-Place-Here` and costs nothing. If an active line would endanger the placer, it waits quietly at that position. It resumes when the placer moves clear or another exit opens, even with an enemy nearby. Waiting costs nothing. If the wait expires, completed blocks stay in place and the owner receives one `Generation-Interrupted` message.
+
+`Protection.Ticks` controls the wait at each blocked position. The default is 40 ticks, about two seconds at 20 TPS. Set it to `0` to stop immediately. `Per-Block.Ticks` still controls the normal generation speed.
+
+The checks cover source markers, temporary supports and falling sand or gravel. If the placer moves into an unsafe landing spot after launch, the paid block drops as an item when entity drops are enabled. This last check relies on falling-block events. On WineSpigot, keep `falling-block.call-entity-change-block-event` enabled.
+
+**Existing servers** keep their current config. Missing `Protection` settings use the defaults above. Add the section to [config.yml](config.yml) to customize it, then run `/gen reload`.
 
 ## Water and lava
 
@@ -146,7 +181,7 @@ Economy:
 | `%usage%` | `messages.IncorrectUsage` | Correct command syntax. |
 | `%player%` | `messages.PlayerNotFound`, `messages.Give-Success` | Requested or receiving player. |
 | `%bucket%` | `messages.Give-Success` | Generator display name. |
-| `%radius%` | `messages.Enemy-Nearby` | Enemy detection radius in blocks. |
+| `%radius%` | `messages.Enemy-Nearby` | Enemy detection radius for new placements, in blocks. |
 | `%amount%` | `messages.Refunded`, `messages.Refund-Failed` | Refund amount. |
 
 These placeholders work inside `config.yml` without PlaceholderAPI. The configured prefix appears with one space before `Enemy-Nearby` and `Reload-Success` only.

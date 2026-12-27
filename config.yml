@@ -38,6 +38,11 @@ Block-Distance:
 Per-Block:
   Ticks: 5
 
+Protection:
+  Anti-Suffocation: true
+  Anti-Entrapment: true
+  Ticks: 40
+
 GenBuckets:
   1:
     Item: 'LAVA_BUCKET'
@@ -161,3 +166,5 @@ messages:
 #it just charges you the price of the bucket for every placement.
 #Provider Balance: Charges placement from your personal balance.
 #Provider Factions: Charges placement from you factions bank given it's a feature.
+#Protection: Stops the suffocation or entrapment from placing gen block so that
+#someone doesn't accidentally kill themselves with generator blocks.
