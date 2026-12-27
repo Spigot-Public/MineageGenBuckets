@@ -4,12 +4,12 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `7b88878491222c46a76b759f59937f45341906158a55a0e0f26a94b7cc050c13`
+Current `MineageGenBuckets.jar` SHA-256 — `e90191a33f366a9919b4904afd802ec6cf2ee41227381eba497a20a651de2988`
 
 ## Supports
 
 * MineageGenBuckets 1.0.0 targets Java 8 and Spigot 1.8.8. Tested on PaperSpigot and WineSpigot 1.8.8.
-* Requires one compatible Factions provider. The plugin detects MassiveCore Factions, FactionsUUID and SaberFactions APIs automatically. The custom Factions 1.0.0 integration uses the dedicated `genbuckets` permission, raid restrictions and defense tracking.
+* Install one supported provider. MineageGenBuckets recognizes `Factions`, `FactionsUUID` and `SaberFactions` and checks the active plugin's API. MassiveCore-based builds also require MassiveCore. The custom Factions 1.0.0 integration supports the dedicated `genbuckets` permission, raid restrictions and defense tracking.
 * Personal billing uses [Vault](https://github.com/Spigot-Public/Vault/releases/tag/v1.7.4) and an economy provider such as EssentialsX. Faction billing requires a supported faction bank.
 * Optional integrations include WorldGuard, WorldBorder, WildTools, WildBuster, WorldEdit, FastAsyncWorldEdit and CoreProtect.
 
@@ -18,7 +18,7 @@ Current `MineageGenBuckets.jar` SHA-256 — `7b88878491222c46a76b759f59937f45341
 * Open `/gen` and click an icon to get a free generator. Right-click a block face to start a line. Keep the item for the next placement. Dropping a generator deletes the dropped item.
 * If a bucket use is denied, the plugin refreshes the affected blocks and held item for that player. This clears ghost lava and water, including when aiming through tall grass. A brief flash is possible while the client waits for a response.
 * Choose automatic, vertical or horizontal generation for each item. Lines skip matching blocks, fill gaps and stop at other solid blocks. A sponge beside the line has no effect.
-* [Optionally check for enemies before starting a line](#enemy-radius-and-player-protection). A generator keeps building if an enemy approaches after it starts.
+* [Check for enemies before starting a line](#enemy-radius-and-player-protection). A generator keeps building if an enemy approaches after it starts.
 * [Protect the player who placed the generator](#enemy-radius-and-player-protection) from suffocation and losing their last immediate exit.
 * Control [water and lava replacement](#water-and-lava) separately for all generators, including source blocks and flowing liquid.
 * Break the cyan wool marker to cancel a line. The marker becomes the selected material and completed blocks stay in place. Descending sand and gravel use a temporary support while the column forms.
@@ -35,11 +35,14 @@ Current `MineageGenBuckets.jar` SHA-256 — `7b88878491222c46a76b759f59937f45341
 
 The first successful startup creates `plugins/MineageGenBuckets/config.yml`. Edit the file and run `/mineagegenbuckets reload`. A successful reload closes the plugin's shops and ends active lines. If validation fails, the previous settings and open shops stay active. Check the console for the invalid setting.
 
+If no supported Factions plugin is installed, the server reports a missing dependency before MineageGenBuckets registers commands or creates a config. If the active provider stops or two providers conflict, MineageGenBuckets stops generation and releases its commands. Correct the dependency and restart the server.
+
 ## Generator messages
 
 * `messages.Generation-Interrupted` tells the owner when a running line stops automatically. This includes reaching the distance limit, the top or bottom of the world, hitting an obstruction, or losing build access. Each line sends one stop notice.
 * `messages.Generation-Cancelled` appears only when you break your own active source marker. Breaking a block farther down the line leaves the generator running.
-* A rejected placement only shows the reason it could not start. The default `messages.Cant-Place-Here` text is “You cannot use gen buckets here”.
+* Blocked and unsafe starts use the active Factions provider's denial message. On custom Factions, edit `gameplay.permissions.genbuckets-denied` in `plugins/Factions/lang.yml`. You can remove the old `messages.Cant-Place-Here` entry from your GenBuckets config. It is ignored.
+* In another faction's land, operators and regular players receive the same Factions territory message, including the relationship color. Specific claim, raid and WorldGuard messages still take priority.
 
 The console shows the plugin version, active integrations and generator count at startup. A successful reload reports the generator count. Configuration and payment errors still appear in the console.
 
@@ -88,7 +91,7 @@ The default shop has 27 slots numbered from zero. Each numbered entry under `Gen
 
 ```yaml
 Nearby-Enemy:
-  Enabled: false
+  Enabled: true
   Radius: 30
 
 Protection:
@@ -99,7 +102,7 @@ Protection:
 
 ### Starting a generator
 
-The enemy check is **off by default**. Set `Nearby-Enemy.Enabled` to `true` to prevent new placements when a visible, living enemy is within `Radius` blocks of the center of the proposed source block. With the supplied radius of 30, an enemy exactly 30 blocks away also prevents placement. Spectators are ignored. The player sees `Enemy-Nearby`, keeps the bucket and pays nothing. A radius of `0` disables the check.
+The enemy check is **on by default**. A visible, living enemy within 30 blocks of the center of the proposed source, including exactly 30 blocks away, prevents placement. Spectators are ignored. The player sees `Enemy-Nearby`, keeps the bucket and pays nothing. To disable the check, set `Nearby-Enemy.Enabled` to `false` or `Radius` to `0`.
 
 When the check is enabled, an enemy approaching after a line starts cannot stop it. The line continues while a second placement within range is denied. Faction permissions, raid restrictions, region protections and borders still apply as the line advances.
 
@@ -109,7 +112,7 @@ When the check is enabled, an enemy approaching after a line starts cannot stop 
 * `Anti-Entrapment` checks the placer's four immediate exits, including room to walk, step down one block or jump up one block. It cannot guarantee a path out of a larger enclosure.
 * **Only the player who started that line is protected.** Other players can be trapped or suffocate. Their presence in the path does not pause generation.
 
-An unsafe first placement shows `Cant-Place-Here` and costs nothing. If an active line would endanger the placer, it waits quietly at that position. It resumes when the placer moves clear or another exit opens, even with an enemy nearby. Waiting costs nothing. If the wait expires, completed blocks stay in place and the owner receives one `Generation-Interrupted` message.
+An unsafe first placement shows the Factions denial and costs nothing. If an active line would endanger the placer, it waits quietly at that position. It resumes when the placer moves clear or another exit opens, even with an enemy nearby. Waiting costs nothing. If the wait expires, completed blocks stay in place and the owner receives one `Generation-Interrupted` message.
 
 `Protection.Ticks` controls the wait at each blocked position. The default is 40 ticks, about two seconds at 20 TPS. Set it to `0` to stop immediately. `Per-Block.Ticks` still controls the normal generation speed.
 
@@ -142,13 +145,13 @@ The following settings control distance and timing for every generator.
 
 ```yaml
 Block-Distance:
-  Amount: 4
+  Amount: 64
 
 Per-Block:
   Ticks: 5
 ```
 
-* `Block-Distance.Amount` limits each line to four positions by default, including upward and downward lines. Use a whole number from 1 to 4096. The source counts as the first position. Matching blocks count toward distance and cost nothing. Terrain, protection rules and world height can end a line sooner. Sand and gravel can still fall after placement.
+* `Block-Distance.Amount` limits each line to 64 positions by default, including upward and downward lines. Use a whole number from 1 to 4096. The source counts as the first position. Matching blocks count toward distance and cost nothing. Terrain, protection rules and world height can end a line sooner. Sand and gravel can still fall after placement.
 * `Per-Block.Ticks` sets the minimum delay between steps for every bucket. Use a whole number from 1 to 72000. At 20 TPS, five ticks is a quarter of a second. `Economy.Per-Block` controls billing separately.
 * `Nearby-Enemy`, `Source-Block` and `Blacklisted-Worlds` now sit at the top level alongside `BucketsInventory`. The plugin still accepts each section in its old location if its top-level entry is absent.
 
@@ -158,13 +161,13 @@ The timing and distance sections above take priority over their corresponding le
 
 ```yaml
 Economy:
-  Per-Block: false
+  Per-Block: true
   Provider: balance
 ```
 
 * `balance` charges the player's personal balance through Vault. `factions` charges the faction bank. If the chosen account is unavailable, paid generation stops without switching accounts.
-* By default, `Economy.Per-Block: false` charges the listed price once per successful line. A four-block cobblestone line costs $50. Two separate uses cost $100. Holding right-click on the marker or advancing end of the same line in the same direction costs nothing extra.
-* Set `Economy.Per-Block: true` to charge for each block placed. Four new cobblestone blocks then cost $200.
+* By default, `Economy.Per-Block: true` charges the listed price per generated block. Cobblestone costs $50 per block. Four new blocks cost $200 and 64 new blocks cost $3,200.
+* Set `Economy.Per-Block: false` to charge once per successful line. One cobblestone line costs $50 and two separate lines cost $100. Holding right-click on the marker or advancing end of the same line in the same direction costs nothing extra.
 * Getting a generator from the shop is free in either mode.
 * Successful payments are silent. The source payment covers its final block. Temporary supports and skipped blocks add no fees. When a confirmed payment needs reversing, the plugin attempts one refund to the original account.
 

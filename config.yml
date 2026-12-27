@@ -14,7 +14,7 @@ BucketsInventory:
     Glow: false
 
 Nearby-Enemy:
-  Enabled: false
+  Enabled: true
   Radius: 30
 
 Source-Block:
@@ -29,11 +29,11 @@ Replace-Liquid:
   Lava: true
 
 Economy:
-  Per-Block: false
+  Per-Block: true
   Provider: balance
 
 Block-Distance:
-  Amount: 4
+  Amount: 64
 
 Per-Block:
   Ticks: 5
@@ -113,7 +113,6 @@ messages:
   IncorrectUsage: "&cUSAGE: %usage%"
   Vertical-Only: "&c&l[!] &cClick the top or bottom of a block to use this gen bucket"
   Horizontal-Only: "&c&l[!] &cClick the side of a block to use this gen bucket"
-  Cant-Place-Here: "&c&l[!] &cYou cannot use gen buckets here"
   Generation-Cancelled: "&c&l[!] &cYou have cancelled your generation"
   Generation-Interrupted: "&c&l[!] &cYour generator has stopped"
   Enemy-Nearby: "&cThere is an enemy within %radius% blocks"
