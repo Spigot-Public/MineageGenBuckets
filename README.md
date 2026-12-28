@@ -4,7 +4,7 @@ Build walls, floors and columns in your faction's territory with reusable block 
 
 [Download MineageGenBuckets.jar](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest/download/MineageGenBuckets.jar) · [Release notes](https://github.com/Spigot-Public/MineageGenBuckets/releases/latest)
 
-Current `MineageGenBuckets.jar` SHA-256 — `e90191a33f366a9919b4904afd802ec6cf2ee41227381eba497a20a651de2988`
+Current `MineageGenBuckets.jar` SHA-256 — `9ed54e1e2a7dc39f884edf065864e12597c127c9613a7c458922d46ac7508d15`
 
 ## Supports
 

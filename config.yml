@@ -122,7 +122,7 @@ messages:
   Cant-Afford: "&c&l[!] &cYou do not have sufficient funds"
   Economy-Unavailable: "&c&l[!] &cThe economy is currently unavailable"
   Payment-Failed: "&c&l[!] &cYour payment could not be confirmed"
-  Refunded: "&a$%amount% was added to your account"
+  Refunded: "&8+&a$%amount% was added to your account"
   Refund-Failed: "&c&l[!] &cYour refund of $%amount% needs staff assistance"
   Give-Invalid-ID: "&cThat gen bucket does not exist"
   Give-Success: "&c&l[!] &6Target has received a gen bucket"
